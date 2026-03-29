@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Food Drying Dashboard</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/dashboard.css?v=2">
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-gauges/gauge.min.js"></script>
+    <script src="/static/js/animations.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-wrapper">
+        <!-- Standard Navigation -->
+        <nav class="glass-nav">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-cloud-sun"></i> EcoDry
+            </a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/dashboard" class="active">Dashboard</a>
+                <a href="/forecasting">Forecasting</a>
+                <a href="/drying-info">Drying Information</a>
+                <a href="/about">About</a>
+            </div>
+        </nav>
+
+        <div class="app-wrapper">
+            <!-- Dashboard Utility Toolbar (Moved from old Header) -->
+            <div class="dashboard-toolbar"
+                style="margin-top: 80px; display: flex; justify-content: flex-end; padding: 0 40px; gap: 15px;">
+                <button id="darkToggle" onclick="toggleDark()" class="theme-btn"
+                    style="background: rgba(255,255,255,0.1); border: none; color: white; padding: 10px; border-radius: 50%;">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+
+            <div class="dashboard-container">
+                <div class="dashboard-grid">
+
+                    <!-- LEFT STACK (Chart + Predictions) -->
+                    <div class="left-stack">
+                        <main class="main-panel glass-panel">
+                            <div class="panel-header"
+                                style="flex-direction: column; align-items: flex-start; gap: 20px;">
+                                <div
+                                    style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                                    <h2><i class="fa-solid fa-chart-line"></i> Analytics</h2>
+                                    <button class="action-btn" onclick="resetDashboard()"
+                                        style="background: #ef4444; color: white;">
+                                        <i class="fa-solid fa-rotate-right"></i> Reset
+                                    </button>
+                                </div>
+
+                                <!-- New Filter Controls -->
+                                <div class="filters-container"
+                                    style="display: flex; gap: 20px; flex-wrap: wrap; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; width: 100%;">
+                                    <!-- Date Range -->
+                                    <div class="filter-group">
+                                        <label style="color: #94a3b8; font-size: 0.8rem;">From Date</label>
+                                        <input type="date" id="fromDate" class="input-field"
+                                            onchange="updateDateRange()">
+                                    </div>
+                                    <div class="filter-group">
+                                        <label style="color: #94a3b8; font-size: 0.8rem;">To Date</label>
+                                        <input type="date" id="toDate" class="input-field" onchange="updateDateRange()">
+                                    </div>
+
+                                    <!-- Parameters -->
+                                    <div class="filter-group" style="display: flex; gap: 10px; align-items: flex-end;">
+                                        <label class="checkbox-btn active" onclick="toggleParam(this, 0)">Temp</label>
+                                        <label class="checkbox-btn active" onclick="toggleParam(this, 1)">Humid</label>
+                                        <label class="checkbox-btn active" onclick="toggleParam(this, 2)">Rain</label>
+                                        <label class="checkbox-btn active" onclick="toggleParam(this, 3)">Wind</label>
+                                        <label class="checkbox-btn active" onclick="toggleParam(this, 4)">Solar</label>
+                                        <label class="checkbox-btn active" onclick="toggleParam(this, 5)">Direct</label>
+                                    </div>
+                                </div>
+
+                                <div class="controls"
+                                    style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 5px;">
+                                    <button onclick="loadDashboard(1)" class="time-btn" data-interval="1">1m</button>
+                                    <button onclick="loadDashboard(5)" class="time-btn" data-interval="5">5m</button>
+                                    <button onclick="loadDashboard(10)" class="time-btn" data-interval="10">10m</button>
+                                    <button onclick="loadDashboard(30)" class="time-btn" data-interval="30">30m</button>
+                                    <button onclick="loadDashboard(45)" class="time-btn" data-interval="45">45m</button>
+                                    <button onclick="loadDashboard(60)" class="time-btn active"
+                                        data-interval="60">1h</button>
+                                    <button onclick="loadDashboard(1440)" class="time-btn"
+                                        data-interval="1440">24h</button>
+                                </div>
+
+
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="weatherChart"></canvas>
+                            </div>
+                        </main>
+
+                        <!-- REMOVED AI/ENERGY PANELS -->
+                    </div>
+
+                    <!-- DryBot AI Chat Widget -->
+                    <div class="drybot-container">
+                        <div class="drybot-toggle" onclick="toggleChat()">
+                            <i class="fa-solid fa-robot"></i>
+                            <span class="bot-notification">1</span>
+                        </div>
+
+                        <div class="chat-window" id="dryBotWindow">
+                            <div class="chat-header">
+                                <div class="bot-info">
+                                    <i class="fa-solid fa-robot"></i>
+                                    <div>
+                                        <h4>DryBot AI</h4>
+                                        <span class="status-active"></span> Online
+                                    </div>
+                                </div>
+                                <button class="close-chat" onclick="toggleChat()"><i
+                                        class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="msg bot">
+                                    Hello! I'm monitoring your drying process. Ask me about the
+                                    <strong>humidity</strong>,
+                                    <strong>ETA</strong>, or <strong>energy costs</strong>!
+                                </div>
+                            </div>
+                            <div class="chat-input-area">
+                                <input type="text" id="userMsg" placeholder="Ask DryBot..."
+                                    onkeypress="handleChat(event)">
+                                <button onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT PANEL: LIVE READING -->
+                    <aside class="live-panel glass-panel">
+                        <div class="panel-header">
+                            <h2><i class="fa-solid fa-tower-broadcast"></i> Live Sensors</h2>
+                            <span class="live-indicator">LIVE</span>
+                        </div>
+
+                        <!-- WEATHER WIDGET (New) -->
+                        <div class="weather-widget glass-panel-sm">
+                            <div id="weather-icon-display" class="weather-icon-box">
+                                <i class="fa-solid fa-sun"></i>
+                                <span>Scanning...</span>
+                            </div>
+                            <div class="weather-location">
+                                <i class="fa-solid fa-location-dot"></i> Sensor Node-01
+                            </div>
+                        </div>
+
+                        <!-- NEW BATCH WIDGET -->
+                        <div class="batch-widget">
+                            <div class="batch-header">
+                                <div>
+                                    <span class="batch-label">BATCH ID</span>
+                                    <span class="batch-id">#FD-2025-08</span>
+                                </div>
+                                <select id="productSelect" class="product-selector" onchange="updateProduct()">
+                                    <option value="chilli">🌶️ Chilli</option>
+                                    <option value="grain">🌾 Grains</option>
+                                    <option value="mango">🥭 Mango</option>
+                                    <option value="fish">🐟 Fish</option>
+                                </select>
+                            </div>
+                            <div class="progress-section">
+                                <div class="progress-labels">
+                                    <span>Drying Progress</span>
+                                    <span id="progress-val">64%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 64%;"></div>
+                                </div>
+                                <div class="time-est">
+                                    <i class="fa-regular fa-hourglass"></i> Est. Completion: 2h 15m
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gauges-grid">
+                            <div class="gauge-card">
+                                <div class="gauge-header">
+                                    <i class="fa-solid fa-temperature-half"></i> Temperature
+                                </div>
+                                <canvas id="tempGauge"></canvas>
+                                <h3 id="temperature">--</h3>
+                                <span class="unit">°C</span>
+                            </div>
+
+                            <div class="gauge-card">
+                                <div class="gauge-header">
+                                    <i class="fa-solid fa-droplet"></i> Humidity
+                                </div>
+                                <canvas id="humidityGauge"></canvas>
+                                <h3 id="humidity">--</h3>
+                                <span class="unit">%</span>
+                            </div>
+
+                            <div class="gauge-card">
+                                <div class="gauge-header">
+                                    <i class="fa-solid fa-wind"></i> Wind Speed
+                                </div>
+                                <canvas id="windGauge"></canvas>
+                                <h3 id="wind_speed">--</h3>
+                                <span class="unit">m/s</span>
+                            </div>
+
+
+                            <div class="gauge-card">
+                                <div class="gauge-header">
+                                    <i class="fa-solid fa-cloud-showers-heavy"></i> Rainfall
+                                </div>
+                                <canvas id="rainGauge"></canvas>
+                                <h3 id="rainfall">--</h3>
+                                <span class="unit">mm</span>
+                            </div>
+
+                            <div class="gauge-card">
+                                <div class="gauge-header">
+                                    <i class="fa-regular fa-sun"></i> Solar Rad
+                                </div>
+                                <canvas id="solarGauge"></canvas>
+                                <h3 id="solar_radiation">--</h3>
+                                <span class="unit">W/m²</span>
+                            </div>
+
+                            <div class="gauge-card">
+                                <div class="gauge-header">
+                                    <i class="fa-regular fa-compass"></i> Direction
+                                </div>
+                                <!-- Simple Text Display for Direction -->
+                                <div
+                                    style="height: 140px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; color: var(--text-main);">
+                                    <span id="wind_direction">--</span>
+                                </div>
+                                <span class="unit">Deg</span>
+                            </div>
+                        </div>
+
+                        <div class="last-updated">
+                            <i class="fa-regular fa-clock"></i> <span id="time">Waiting for data...</span>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <script src="/static/js/dashboard.js"></script>
+</body>
+
+</html>

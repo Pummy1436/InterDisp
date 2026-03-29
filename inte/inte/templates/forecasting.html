@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoDry - Forecasting</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/home.css">
+    <style>
+        .forecast-container {
+            max-width: 1000px;
+            margin: 120px auto 60px;
+            padding: 0 20px;
+        }
+
+        .input-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-panel h2 {
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #e2e8f0 0%, #38bdf8 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .input-field,
+        select {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus,
+        select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .predict-btn {
+            background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin-top: 24px;
+            /* Align with inputs */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .result-grid.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .res-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .res-info h4 {
+            margin: 0 0 5px 0;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .res-info .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        /* Color Themes for Cards */
+        .card-temp .res-icon {
+            color: #f472b6;
+            background: rgba(244, 114, 182, 0.1);
+        }
+
+        .card-solar .res-icon {
+            color: #facc15;
+            background: rgba(250, 204, 21, 0.1);
+        }
+
+        .card-rain .res-icon {
+            color: #60a5fa;
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .card-wind .res-icon {
+            color: #a78bfa;
+            background: rgba(167, 139, 250, 0.1);
+        }
+
+        .card-dir .res-icon {
+            color: #2dd4bf;
+            background: rgba(45, 212, 191, 0.1);
+        }
+
+        .card-hum .res-icon {
+            color: #34d399;
+            background: rgba(52, 211, 153, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sky-container">
+        <div class="sun"></div>
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-nav">
+        <a href="/" class="logo">
+            <i class="fa-solid fa-cloud-sun"></i> EcoDry
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/forecasting" class="active">Forecasting</a>
+            <a href="/drying-info">Drying Information</a>
+            <a href="/about">About</a>
+        </div>
+    </nav>
+
+    <div class="forecast-container">
+        <div class="input-panel">
+            <h2>Weather Prediction Module</h2>
+            <div class="controls-row">
+                <div class="form-group">
+                    <label>Date Selection</label>
+                    <input type="date" id="dateInput" class="input-field">
+                </div>
+
+                <div class="form-group">
+                    <label>Time Selection</label>
+                    <input type="time" id="timeInput" class="input-field">
+                </div>
+
+                <div class="form-group">
+                    <label>Period</label>
+                    <select id="ampmInput">
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
+                </div>
+
+                <button class="predict-btn" onclick="getPrediction()">
+                    Generate Forecast <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="result-grid" id="resultGrid">
+            <!-- 1. Temperature -->
+            <div class="result-card card-temp">
+                <div class="res-icon"><i class="fa-solid fa-temperature-full"></i></div>
+                <div class="res-info">
+                    <h4>Temperature</h4>
+                    <span class="value" id="val-temp">--</span>
+                </div>
+            </div>
+
+            <!-- 2. Solar Radiation -->
+            <div class="result-card card-solar">
+                <div class="res-icon"><i class="fa-regular fa-sun"></i></div>
+                <div class="res-info">
+                    <h4>Solar Radiation</h4>
+                    <span class="value" id="val-solar">--</span>
+                </div>
+            </div>
+
+            <!-- 3. Rainfall -->
+            <div class="result-card card-rain">
+                <div class="res-icon"><i class="fa-solid fa-cloud-rain"></i></div>
+                <div class="res-info">
+                    <h4>Rainfall</h4>
+                    <span class="value" id="val-rain">--</span>
+                </div>
+            </div>
+
+            <!-- 4. Wind Speed -->
+            <div class="result-card card-wind">
+                <div class="res-icon"><i class="fa-solid fa-wind"></i></div>
+                <div class="res-info">
+                    <h4>Wind Speed</h4>
+                    <span class="value" id="val-wind">--</span>
+                </div>
+            </div>
+
+            <!-- 5. Wind Direction -->
+            <div class="result-card card-dir">
+                <div class="res-icon"><i class="fa-regular fa-compass"></i></div>
+                <div class="res-info">
+                    <h4>Wind Direction</h4>
+                    <span class="value" id="val-dir">--</span>
+                </div>
+            </div>
+
+            <!-- 6. Humidity -->
+            <div class="result-card card-hum">
+                <div class="res-icon"><i class="fa-solid fa-droplet"></i></div>
+                <div class="res-info">
+                    <h4>Humidity</h4>
+                    <span class="value" id="val-hum">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        // Set default date/time to now
+        document.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            document.getElementById('dateInput').value = `${year}-${month}-${day}`;
+
+            // Format time for input type="time" (HH:MM)
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('timeInput').value = `${hours}:${minutes}`;
+
+            // AM/PM logic (although input type time usually handles 24h or AM/PM based on browser/locale)
+            // But the requirement specifically asked for AM/PM selection.
+            // My backend expects "HH:MM AM/PM". 
+            // Standard input type="time" returns 24h format "HH:MM".
+            // I will convert the input value to 12h format for the backend call,
+            // or just use the AM/PM dropdown as an override/specifier if the user inputs 12h time manually?
+            // Wait, input type="time" is usually 24h value in JS (.value property), but displayed locale-aware.
+            // If I have a separate AM/PM dropdown, it implies I might want the user to type 04:00 and select PM.
+            // But input type="time" forces a specific UI.
+            // Let's assume the user selects a time, and the AM/PM dropdown acts as the modifier for that time
+            // OR I manually convert the time input to 12h string and append.
+
+            // Actually, best to just let them pick time, and use the dropdown to Force AM/PM context if the time input is ambiguous?
+            // No, standard HTML input time is clear. 
+            // BUT Requirement: "Time selection" AND "AM / PM selection".
+            // I'll stick to 12h format interpretation.
+            // If user enters 14:00 (2pm) and selects "AM", that's invalid.
+            // Let's make the time input text-based or simple text to respect the requirement strictness?
+            // No, use type="text" placeholder="04:00" to allow strict "Time + AM/PM" flow.
+
+            // Revised: Use type="text" for time to allow strictly typing "4:00" then selecting "PM".
+            document.getElementById('timeInput').type = 'text';
+            document.getElementById('timeInput').placeholder = "HH:MM";
+            document.getElementById('timeInput').value = "09:00";
+        });
+
+        function getPrediction() {
+            const date = document.getElementById('dateInput').value;
+            const time = document.getElementById('timeInput').value;
+            const ampm = document.getElementById('ampmInput').value;
+
+            if (!date || !time) {
+                alert("Please select both date and time.");
+                return;
+            }
+
+            // Fetch
+            fetch(`/api/forecast?date=${date}&time=${time}&am_pm=${ampm}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) {
+                        alert("Data unavailable for this time.");
+                        return;
+                    }
+
+                    // Update UI
+                    document.getElementById('val-temp').innerText = data.temperature + " °C";
+                    document.getElementById('val-solar').innerText = data.solar_radiation + " W/m²";
+                    document.getElementById('val-rain').innerText = data.rainfall + " mm";
+                    document.getElementById('val-wind').innerText = data.wind_speed + " m/s";
+                    document.getElementById('val-dir').innerText = data.wind_direction;
+                    document.getElementById('val-hum').innerText = data.humidity + " %";
+
+                    // Show
+                    document.getElementById('resultGrid').classList.add('active');
+                })
+                .catch(err => console.error(err));
+        }
+    </script>
+</body>
+
+</html>

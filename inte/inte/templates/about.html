@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - EcoDry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/home.css">
+    <style>
+        .about-content {
+            max-width: 800px;
+            margin: 50px auto;
+            background: var(--glass-white);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .team-member {
+            text-align: center;
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            background: #ddd;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <nav class="glass-nav">
+        <a href="/" class="logo">
+            <i class="fa-solid fa-seedling"></i> EcoDry
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/forecasting">Forecasting</a>
+            <a href="/drying-info">Drying Information</a>
+            <a href="/about" class="active">About</a>
+        </div>
+    </nav>
+
+    <div class="about-content">
+        <h1>About EcoDry</h1>
+        <p>EcoDry is strictly focused on revolutionizing the agricultural drying industry. By integrating IoT sensors
+            with advanced AI weather modeling, we help farmers and producers optimize their drying cycles, reduce
+            spoilage, and save energy.</p>
+
+        <h3>Our Mission</h3>
+        <p>To provide accessible, high-tech solutions for sustainable food preservation.</p>
+
+        <h3>The Team</h3>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="member-avatar"><i class="fa-solid fa-user"></i></div>
+                <h4>Alex Dev</h4>
+                <p>Lead Engineer</p>
+            </div>
+            <div class="team-member">
+                <div class="member-avatar"><i class="fa-solid fa-user"></i></div>
+                <h4>Sam Design</h4>
+                <p>UX Specialist</p>
+            </div>
+            <div class="team-member">
+                <div class="member-avatar"><i class="fa-solid fa-user"></i></div>
+                <h4>Jordan AI</h4>
+                <p>Data Scientist</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 EcoDry Systems. All rights reserved.</p>
+    </footer>
+
+</body>
+
+</html>
